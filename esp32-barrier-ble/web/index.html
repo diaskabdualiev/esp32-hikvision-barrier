@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Шлагбаум DS-TMG320</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:13px/1.5 Arial,Helvetica,sans-serif;background:#eef0f3;color:#333;font-variant-numeric:tabular-nums}
+a{color:#2f6db5}
+.top{background:#1f2d3d;color:#fff;height:46px;display:flex;align-items:center;padding:0 20px;gap:18px}
+.top .name{font-size:15px;font-weight:bold}
+.top .sp{flex:1}
+.top .meta{font-size:12px;opacity:.85}
+.top form{margin:0}
+.top button{background:none;border:1px solid rgba(255,255,255,.4);color:#fff;font:inherit;font-size:12px;padding:4px 10px;cursor:pointer}
+.top button:hover{border-color:#fff}
+nav{background:#fff;border-bottom:1px solid #d5d9de;display:flex;padding:0 20px;overflow-x:auto}
+nav a{color:#333;text-decoration:none;padding:11px 16px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a.on{border-bottom-color:#c8102e;font-weight:bold}
+main{max-width:1100px;margin:16px auto;padding:0 16px}
+.tab{display:none}.tab.on{display:block}
+.panel{background:#fff;border:1px solid #d5d9de;padding:14px 18px;margin-bottom:14px}
+.panel h2{font-size:14px;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #e6e9ed}
+.cols{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:start}
+.menu{background:#fff;border:1px solid #d5d9de;padding:6px 0}
+.menu a{display:block;padding:8px 14px;color:#333;text-decoration:none;border-left:3px solid transparent}
+.menu a.on{background:#f1f4f8;border-left-color:#c8102e;font-weight:bold}
+.sub{display:none}.sub.on{display:block}
+table.kv{border-collapse:collapse;width:100%}
+table.kv td{padding:6px 8px;border-bottom:1px solid #eef0f3;vertical-align:top}
+table.kv td:first-child{color:#7a8088;width:230px}
+table.grid{border-collapse:collapse;width:100%}
+table.grid th,table.grid td{border:1px solid #dcdfe4;padding:5px 8px;text-align:left;font-size:12px}
+table.grid th{background:#eef1f5;font-weight:bold}
+.wrap{overflow-x:auto}
+.state{font-size:26px;font-weight:bold;margin:2px 0 8px}
+.state.open{color:#e08a00}.state.closed{color:#2e9e5b}.state.middle{color:#2f6db5}.state.unknown{color:#7a8088}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.btn{height:30px;padding:0 14px;border:1px solid #c9ced4;background:#f7f8fa;color:#333;font:inherit;cursor:pointer}
+.btn:hover{background:#eef0f3}.btn:disabled{opacity:.5;cursor:default}
+.btn.p{background:#2f6db5;border-color:#2f6db5;color:#fff}.btn.p:hover{background:#285f9f}
+.btn.d{background:#c8102e;border-color:#c8102e;color:#fff}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:560px}
+.ctl .btn{height:40px}
+input,select{height:30px;border:1px solid #c9ced4;padding:0 8px;font:inherit;background:#fff;width:260px;max-width:100%}
+input:focus,select:focus{outline:none;border-color:#2f6db5}
+input[type=number]{width:110px}input[type=date]{width:150px}
+input[type=radio],input[type=checkbox]{width:auto;height:auto;margin:0 5px 0 0;vertical-align:middle}
+.row label{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.row input[type=number]{width:90px}
+.hint{color:#7a8088;font-size:12px}
+.warn{background:#fff6e0;border:1px solid #f0d58c;color:#7a5200;padding:10px 12px;margin-bottom:14px}
+.bad{background:#fdecec;border:1px solid #f1b5b5;color:#9b1c1c;padding:10px 12px;margin-bottom:14px}
+.tag{display:inline-block;padding:1px 7px;border:1px solid #c9ced4;border-radius:2px;font-size:12px;color:#7a8088;margin-right:4px}
+.tag.on{border-color:#2f6db5;color:#2f6db5}
+pre{background:#f7f8fa;border:1px solid #dcdfe4;padding:10px;max-height:340px;overflow:auto;font:12px/1.45 Menlo,Consolas,monospace;white-space:pre-wrap;margin:8px 0 0}
+progress{width:100%}
+.ov{position:fixed;inset:0;background:rgba(20,28,38,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.ov.on{display:flex}
+.dlg{background:#fff;border:1px solid #d5d9de;width:460px;max-width:100%;padding:0}
+.dlg h3{margin:0;padding:12px 18px;background:#c8102e;color:#fff;font-size:14px}
+.dlg .b{padding:16px 18px}
+.dlg p{margin:0 0 10px}
+.dlg .cmd{font-size:18px;font-weight:bold;margin:0 0 12px}
+.dlg ul{margin:0 0 14px 18px;padding:0}
+.dlg li{margin:3px 0}
+.dlg input{width:100%;height:34px;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+.dlg .f{display:flex;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid #e6e9ed;background:#f7f8fa}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1f2d3d;color:#fff;padding:8px 14px;font-size:12px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:.95}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.top .meta.ip{display:none}input,select{width:100%}}
+</style></head><body>
+<div class="top"><span class="name">Шлагбаум DS-TMG320</span><span class="meta" id="hdrBle">…</span><span class="sp"></span>
+<span class="meta ip" id="hdrIp"></span><span class="meta" id="hdrUser"></span><form method="post" action="/logout" id="logoutForm" hidden><button>Выход</button></form></div>
+<nav id="tabs"><a href="#status" data-t="status" class="on">Состояние</a><a href="#events" data-t="events">События</a><a href="#journal" data-t="journal">Журнал шлагбаума</a><a href="#settings" data-t="settings">Настройки</a><a href="#system" data-t="system">Система</a></nav>
+<main>
+<div class="warn" id="pend" hidden>Сетевые настройки ждут подтверждения, откат через <b id="pendLeft"></b> с. Подтвердится само, когда шлюз ответит или кто-то зайдёт по Ethernet.
+<div class="row"><button class="btn p" id="btnCommit">Подтвердить</button><button class="btn" id="btnRevert">Откатить сейчас</button></div></div>
+<div class="bad" id="authwarn" hidden><b id="authmsg"></b> <span id="authextra"></span><div class="row"><button class="btn" id="btnRetryAuth">Попробовать войти сейчас</button></div></div>
+
+<section class="tab on" id="tab-status">
+<div class="cols" style="grid-template-columns:1fr 340px">
+<div class="panel"><h2>Шлагбаум</h2>
+<div class="state unknown" id="pos">—</div>
+<table class="kv">
+<tr><td>Подключение</td><td id="bleTxt">—</td></tr>
+<tr><td>Ошибка контроллера</td><td id="err">—</td></tr>
+<tr><td>Подъёмов стрелы</td><td id="opens">—</td></tr>
+<tr><td>Машин по счётчику</td><td id="cars">—</td></tr>
+<tr><td>Привязано пультов</td><td id="remotes">—</td></tr>
+<tr><td>Входы</td><td><span class="tag" id="p_open">Open (камера)</span><span class="tag" id="p_close">Close</span><span class="tag" id="p_stop">Stop</span><span class="tag" id="p_ind">Петля</span><span class="tag" id="p_prot">Защита</span></td></tr>
+<tr><td>Часы шлагбаума</td><td id="rtc">—</td></tr>
+<tr><td>Обновлено</td><td id="upd">—</td></tr>
+</table></div>
+<div><div class="panel"><h2>Управление</h2>
+<div class="ctl"><button class="btn p" data-cmd="open">Открыть</button><button class="btn p" data-cmd="close">Закрыть</button><button class="btn d" data-cmd="stop">Стоп</button><button class="btn" data-cmd="lock">Заблокировать</button><button class="btn" data-cmd="unlock">Разблокировать</button></div>
+<p class="hint" id="ctlhint"></p></div>
+<div class="panel"><h2>Связь со шлагбаумом</h2>
+<div class="row"><button class="btn" id="btnRelease">Отпустить на 5 минут</button><button class="btn" id="btnSyncRtc">Выставить часы шлагбаума</button></div>
+<p class="hint">Пока плата подключена, приложение Barrier на телефоне шлагбаум не увидит. «Отпустить» освобождает его на время.</p></div></div>
+</div></section>
+
+<section class="tab" id="tab-events"><div class="panel"><h2>События с момента включения платы</h2>
+<p class="hint">Плата сама замечает смену положения стрелы. Список живёт в памяти платы и очищается при её перезагрузке. Источник определяется по входу Open: короткий импульс от камеры может не попасть в опрос, точнее смотрите журнал шлагбаума.</p>
+<div class="wrap"><table class="grid"><thead><tr><th>Время</th><th>Событие</th><th>Источник</th><th>Положение</th><th>Подъёмов</th><th>Ошибка</th></tr></thead><tbody id="events"><tr><td colspan="6" class="hint">Пока нет событий</td></tr></tbody></table></div></div></section>
+
+<section class="tab" id="tab-journal"><div class="panel"><h2>Журнал контроллера шлагбаума</h2>
+<p class="hint">Хранится в самом шлагбауме и не зависит от платы. Записываются только команды с пультов, с кодом брелока. Выгрузка идёт по Bluetooth и может занять до минуты.</p>
+<div class="row"><label><input type="radio" name="lmode" value="count" checked> Последние</label><input id="logn" type="number" min="1" max="20000" value="50">
+<label><input type="radio" name="lmode" value="range"> За период</label><input id="logfrom" type="date"><input id="logto" type="date">
+<label><input type="radio" name="lmode" value="all"> Все</label>
+<button class="btn p" id="btnLogs">Получить</button><button class="btn" id="btnLogCopy" hidden>Копировать</button><span class="hint" id="loghint"></span></div>
+<p class="hint" id="jhint" hidden></p>
+<div class="wrap"><table class="grid" id="jtable" hidden><thead><tr><th>Реальное время</th><th>Время шлагбаума</th><th>Источник</th><th>Команда</th><th>Код пульта</th></tr></thead><tbody id="jbody"></tbody></table></div>
+<pre id="logs" hidden></pre></div></section>
+
+<section class="tab" id="tab-settings"><div class="cols">
+<div class="menu" id="smenu"><a href="#settings/barrier" data-s="barrier" class="on">Шлагбаум</a><a href="#settings/net" data-s="net">Сеть</a><a href="#settings/ap" data-s="ap">Точка доступа</a><a href="#settings/access" data-s="access">Доступ</a><a href="#settings/time" data-s="time">Время и отправка</a></div>
+<div><form id="cfgForm" onsubmit="return false">
+<div class="panel sub on" data-s="barrier"><h2>Шлагбаум</h2><table class="kv">
+<tr><td>Пароль из приложения Barrier</td><td><input name="password" type="password" placeholder="без изменений" autocomplete="new-password"></td></tr>
+<tr><td>Фильтр по имени Bluetooth</td><td><input name="name" placeholder="пусто — любой с сервисом 5443"></td></tr>
+<tr><td>Период опроса, мс</td><td><input name="poll" type="number" min="800" max="5000"> <span class="hint">меньше 800 шлагбаум не выдерживает</span></td></tr>
+<tr><td>Часы шлагбаума</td><td><select name="rtcsync"><option value="0">Не трогать, только кнопкой</option><option value="1">Подводить автоматически при подключении</option></select></td></tr>
+</table></div>
+<div class="panel sub" data-s="net"><h2>Сеть Ethernet</h2><table class="kv">
+<tr><td>Адрес</td><td><select name="ethdhcp"><option value="1">Получать по DHCP</option><option value="0">Статический</option></select></td></tr>
+<tr><td>IP-адрес</td><td><input name="ethip"></td></tr>
+<tr><td>Маска</td><td><input name="ethmask"></td></tr>
+<tr><td>Шлюз</td><td><input name="ethgw"></td></tr>
+<tr><td>DNS</td><td><input name="ethdns"></td></tr>
+</table><p class="hint">После сохранения плата перезагрузится. Если за 5 минут шлюз не ответит и никто не зайдёт по новому адресу, настройки откатятся. Подтвердить можно и с телефона через точку доступа.</p></div>
+<div class="panel sub" data-s="ap"><h2>Сервисная точка доступа Wi‑Fi</h2><table class="kv">
+<tr><td>Включать</td><td><select name="apmode"><option value="fallback">Если Ethernet неисправен, 2 ч без запросов или ждёт подтверждения</option><option value="always">Всегда</option><option value="never">Никогда</option></select></td></tr>
+<tr><td>Пароль точки</td><td><input name="appass" type="password" placeholder="без изменений, минимум 8 символов" autocomplete="new-password"></td></tr>
+<tr><td>Самовосстановление</td><td><select name="heal"><option value="jumper">По перемычке GPIO32–GND</option><option value="always">Всегда</option><option value="off">Никогда</option></select><div class="hint">Через 24 ч неисправного Ethernet перейти на DHCP и перезагрузиться.</div></td></tr>
+</table></div>
+<div class="panel sub" data-s="access"><h2>Доступ к этой странице</h2><table class="kv">
+<tr><td>Пользователь</td><td><input name="webuser" autocomplete="off"> <span class="hint">пусто — без пароля</span></td></tr>
+<tr><td>Пароль</td><td><input name="webpass" type="password" placeholder="без изменений" autocomplete="new-password"></td></tr>
+</table><p class="hint">Тот же логин и пароль действуют для API и загрузки прошивки.</p></div>
+<div class="panel sub" data-s="time"><h2>Время и отправка событий</h2><table class="kv">
+<tr><td>Часовой пояс (POSIX)</td><td><input name="tz"> <span class="hint">UTC-5 означает UTC+5, Казахстан</span></td></tr>
+<tr><td>NTP-сервер</td><td><input name="ntp"></td></tr>
+<tr><td>Webhook, HTTP POST JSON</td><td><input name="webhook" placeholder="http://сервер/путь"></td></tr>
+</table></div>
+<div class="row"><button class="btn p" id="btnSave">Сохранить</button><span class="hint" id="cfgHint"></span></div>
+</form></div></div></section>
+
+<section class="tab" id="tab-system"><div class="cols">
+<div class="menu" id="ymenu"><a href="#system/fw" data-s="fw" class="on">Прошивка</a><a href="#system/debug" data-s="debug">Отладка</a><a href="#system/maint" data-s="maint">Обслуживание</a></div>
+<div>
+<div class="panel sub on" data-s="fw"><h2>Прошивка платы</h2><table class="kv" id="otaInfo"><tr><td>Версия</td><td>—</td></tr></table>
+<div class="row" style="margin-top:12px"><input type="file" id="fw" accept=".bin" style="width:auto"><button class="btn p" id="btnFw" disabled>Загрузить прошивку</button><span class="hint" id="fwHint"></span></div>
+<progress id="fwProg" value="0" max="100" hidden></progress>
+<p class="hint">Новая прошивка считается рабочей после первого входа по сети. Если за 5 минут никто не зашёл, плата вернётся на предыдущую.</p></div>
+<div class="panel sub" data-s="debug"><h2>Отладка</h2>
+<div class="row"><label><input type="checkbox" id="rawChk"> Сырые кадры Bluetooth</label><button class="btn" id="btnPause">Пауза</button><button class="btn" id="btnClear">Очистить</button></div>
+<pre id="dbg"></pre>
+<h2 style="margin-top:16px">Команда шлагбауму</h2>
+<div class="row"><label>Код <input id="rawOp" value="11" maxlength="2" style="width:56px"></label><label>Данные (hex) <input id="rawData" value="00" style="width:200px"></label><button class="btn" id="btnRaw">Отправить</button><span class="hint">10 версия, 16 часы, B2 параметры</span></div>
+<pre id="rawOut" hidden></pre></div>
+<div class="panel sub" data-s="maint"><h2>Обслуживание</h2><table class="kv" id="sysInfo"></table>
+<div class="row" style="margin-top:12px"><button class="btn" id="btnReboot">Перезагрузить плату</button><button class="btn d" id="btnFactory">Сброс к заводским настройкам</button><span class="hint" id="factoryHint">Вернёт значения из прошивки, включая IP. Нажать дважды.</span></div></div>
+</div></div></section>
+</main>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+<div class="dlg"><h3 id="dlgT">Команда шлагбауму</h3><div class="b">
+<p class="cmd" id="dlgCmd"></p>
+<p><b>Будьте осторожны.</b> Стрела придёт в движение сразу после подтверждения.</p>
+<ul><li>Перед командой убедитесь по камере, что под стрелой и рядом с ней нет людей и машин.</li>
+<li>Следите за шлагбаумом по камере, пока движение не закончится.</li>
+<li>Ответственность за последствия команды несёт тот, кто её отправил. Команда записывается в журнал платы с адресом отправителя.</li></ul>
+<p>Чтобы выполнить, введите слово <b>ПОДТВЕРЖДАЮ</b>:</p>
+<input id="dlgIn" autocomplete="off" spellcheck="false" placeholder="ПОДТВЕРЖДАЮ"></div>
+<div class="f"><button class="btn" id="dlgNo">Отмена</button><button class="btn d" id="dlgYes" disabled>Выполнить</button></div></div></div>
+<div id="toast"></div>
+<script>
+const $=id=>document.getElementById(id);
+const POS={open:'Открыт',closed:'Закрыт',middle:'Движение',unknown:'Неизвестно'};
+const STATE={idle:'ожидание',released:'пауза',scanning:'поиск шлагбаума…',connecting:'подключение…',subscribing:'подключение…',auth:'авторизация…',ready:'подключён',error:'ошибка'};
+const EV={open:'Открыт',close:'Закрыт',moving:'Движение'};
+const SRC={camera:'камера',remote_or_button:'не камера: пульт, кнопка или автозакрытие',gpio_limit:'концевик'};
+const JSRC={Remote:'Пульт',Input:'Вход',Button:'Кнопка',APP:'Приложение',Bluetooth:'Приложение'};
+let toastT;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),3000)}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmtUp(s){const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return(d?d+' д ':'')+h+' ч '+m+' мин'}
+function tag(id,on){$(id).classList.toggle('on',!!on)}
+async function api(url,opt){const r=await fetch(url,Object.assign({cache:'no-store'},opt||{}));if(r.status===401){location.href='/login?e=3';throw new Error('auth')}return r}
+async function post(url,okMsg,body){try{const r=await api(url,{method:'POST',body,headers:body?{'Content-Type':'application/x-www-form-urlencoded'}:{}});const j=await r.json();toast(j.ok?okMsg:('Ошибка: '+(j.error||r.status)));if(!j.reboot)poll();return j}catch(e){if(e.message!=='auth')toast('Нет связи с платой')}}
+/* вкладки */
+function showTab(t,s){document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x.id==='tab-'+t));
+ const menu=t==='settings'?'smenu':t==='system'?'ymenu':null;if(menu){const first=document.querySelector('#'+menu+' a').dataset.s;s=s||first;document.querySelectorAll('#'+menu+' a').forEach(a=>a.classList.toggle('on',a.dataset.s===s));document.querySelectorAll('#tab-'+t+' .sub').forEach(x=>x.classList.toggle('on',x.dataset.s===s))}
+ dbgOn=(t==='system'&&s==='debug');if(dbgOn)pollDbg()}
+function route(){const h=location.hash.replace('#','')||'status';const[t,s]=h.split('/');showTab(document.getElementById('tab-'+t)?t:'status',s)}
+window.addEventListener('hashchange',route);
+/* статус */
+let rtcOff=0,rtcKnown=false,rtcLegOff=0,rtcLegUntil=0;
+async function poll(){try{const r=await api('/api/status');render(await r.json())}catch(e){if(e.message!=='auth'){$('hdrBle').textContent='нет связи с платой'}}}
+function render(j){const b=j.ble,s=j.status,n=j.net,y=j.sys;
+ let bt=STATE[b.state]||b.state;if(b.state==='released')bt+=', ещё '+Math.ceil(b.release_ms/60000)+' мин';if(b.ready&&b.device)bt+=' · '+b.device;
+ $('hdrBle').textContent=bt;$('bleTxt').textContent=bt+(b.addr?' ('+b.addr+')':'');
+ $('hdrIp').textContent=(n.mode==='ethernet'?'Ethernet ':n.mode==='ap'?'Точка доступа ':'')+n.ip+(n.up&&!n.healthy?' · шлюз не отвечает':'');
+ $('pend').hidden=!j.cfg.net_pending;if(j.cfg.net_pending)$('pendLeft').textContent=j.cfg.net_pending_left_s;
+ $('rawChk').checked=j.cfg.raw;
+ if(b.auth_error){$('authwarn').hidden=false;$('authmsg').textContent=b.auth_error;const ex=[];if(b.locked)ex.push('снимется автоматически');if(b.auth_known&&!b.locked)ex.push('осталось попыток: '+b.attempts_left);if(b.release_ms>0)ex.push('следующая попытка через '+Math.ceil(b.release_ms/60000)+' мин');$('authextra').textContent=ex.join(', ')}else $('authwarn').hidden=true;
+ const v=s.valid&&b.ready;const p=$('pos');p.textContent=v?(POS[s.position]||s.position):'—';p.className='state '+(v?s.position:'unknown');
+ $('err').textContent=v?(s.error?s.error_name+' (0x'+s.error.toString(16)+')':'нет'):'—';
+ $('opens').textContent=v?s.opens:'—';$('cars').textContent=v?s.cars:'—';$('remotes').textContent=v?s.remotes:'—';
+ $('upd').textContent=v?new Date().toLocaleTimeString():'—';
+ tag('p_open',v&&s.open_in);tag('p_close',v&&s.close_in);tag('p_stop',v&&s.stop_in);tag('p_ind',v&&s.induction);tag('p_prot',v&&s.protect);
+ rtcKnown=!!b.rtc_known;rtcOff=b.rtc_offset_s||0;rtcLegOff=b.rtc_legacy_offset_s||0;rtcLegUntil=b.rtc_legacy_until||0;
+ if(b.rtc_known){const a=Math.abs(rtcOff),dd=Math.floor(a/86400);$('rtc').textContent=b.rtc.replace('T',' ')+(a>60?' · '+(rtcOff<0?'отстают':'спешат')+' на '+(dd>=1?dd+' дн ':'')+Math.floor(a%86400/3600)+' ч '+Math.floor(a%3600/60)+' мин':' · совпадают')}else $('rtc').textContent=b.ready?'читаю…':'—';
+ document.querySelectorAll('[data-cmd]').forEach(x=>x.disabled=!b.ready);$('btnLogs').disabled=!b.ready;$('btnRaw').disabled=!b.connected;$('btnSyncRtc').disabled=!b.ready;
+ $('ctlhint').textContent=b.ready?'':'Команды доступны после подключения к шлагбауму.';
+ if(j.events.length)$('events').innerHTML=j.events.slice().reverse().map(e=>'<tr><td>'+esc(e.ts)+'</td><td>'+(EV[e.event]||esc(e.event))+'</td><td>'+(SRC[e.source]||esc(e.source))+'</td><td>'+(POS[e.position]||esc(e.position))+'</td><td>'+e.opens+'</td><td>'+(e.error?esc(e.error_name):'—')+'</td></tr>').join('');
+ $('sysInfo').innerHTML=[['Аптайм платы',fmtUp(y.uptime_s)],['Время платы',y.time_valid?y.time.replace('T',' '):'не установлено'],['Свободная память',Math.round(y.heap/1024)+' KB, минимум '+Math.round(y.heap_min/1024)+' KB'],['MAC',n.mac],['Шлюз',n.eth.gw&&n.eth.gw!=='0.0.0.0'?(n.eth.gw_seen_s<0?'не отвечал':'отвечал '+n.eth.gw_seen_s+' с назад'):'не задан'],['Перемычка GPIO32',n.heal.jumper?'установлена':'нет'],['Точка доступа',n.ap.on?'включена: '+n.ap.reason:'выключена']].map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>').join('')}
+let pendCmd=null;
+const WORD='ПОДТВЕРЖДАЮ';
+function openDlg(cmd,label){pendCmd={cmd,label};$('dlgCmd').textContent=label;$('dlgIn').value='';$('dlgYes').disabled=true;$('ov').classList.add('on');setTimeout(()=>$('dlgIn').focus(),50)}
+function closeDlg(){pendCmd=null;$('ov').classList.remove('on')}
+$('dlgIn').oninput=()=>{$('dlgYes').disabled=$('dlgIn').value.trim().toUpperCase()!==WORD};
+$('dlgIn').onkeydown=e=>{if(e.key==='Enter'&&!$('dlgYes').disabled)$('dlgYes').click();if(e.key==='Escape')closeDlg()};
+$('dlgNo').onclick=closeDlg;$('ov').onclick=e=>{if(e.target===$('ov'))closeDlg()};
+$('dlgYes').onclick=()=>{if(!pendCmd||$('dlgYes').disabled)return;const c=pendCmd;closeDlg();post('/api/cmd?c='+c.cmd,c.label+': команда отправлена')};
+document.querySelectorAll('[data-cmd]').forEach(x=>x.onclick=()=>openDlg(x.dataset.cmd,x.textContent));
+$('btnRelease').onclick=()=>post('/api/release?min=5','Шлагбаум отпущен на 5 минут');
+$('btnSyncRtc').onclick=async()=>{await api('/api/time?epoch='+Math.floor(Date.now()/1000),{method:'POST'});post('/api/sync_rtc','Часы шлагбаума выставлены')};
+$('btnRetryAuth').onclick=()=>post('/api/retry_auth','Пробую войти заново');
+$('btnCommit').onclick=()=>post('/api/net/commit','Сетевые настройки подтверждены');
+$('btnRevert').onclick=()=>post('/api/net/revert','Откат, перезагрузка…');
+$('btnReboot').onclick=()=>post('/api/reboot','Перезагрузка, страница обновится через 20 с').then(()=>setTimeout(()=>location.reload(),20000));
+let factoryArmed=false;$('btnFactory').onclick=()=>{if(!factoryArmed){factoryArmed=true;$('factoryHint').textContent='Точно? Нажмите ещё раз в течение 5 с.';setTimeout(()=>{factoryArmed=false;$('factoryHint').textContent='Вернёт значения из прошивки, включая IP. Нажать дважды.'},5000);return}factoryArmed=false;post('/api/factory_reset','Сброс, перезагрузка…','confirm=yes')};
+/* журнал шлагбаума */
+const JR=/^(\d\d)-(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)\s+(\w+):(\w+)(?:\s+KEY\s+(\d+))?/;
+function pad(n){return String(n).padStart(2,'0')}
+function fmtU(ms){const d=new Date(ms);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())+' '+pad(d.getUTCHours())+':'+pad(d.getUTCMinutes())+':'+pad(d.getUTCSeconds())}
+function renderJournal(text){const lines=text.replace(/\r/g,'').split('\n').filter(l=>l.trim());let rows=[],other=[];
+ for(const l of lines){const m=JR.exec(l.trim());if(!m){other.push(l);continue}// Календарная арифметика без часовых поясов: смещение измерено платой в фиксированном поясе,
+  // а браузер для 2018 года подставил бы старый пояс Казахстана (+6) и ошибся бы на час.
+  const bdMs=Date.UTC(2000+ +m[1],+m[2]-1,+m[3],+m[4],+m[5],+m[6]);const bdUnix=Math.floor(bdMs/1000);
+  const legacy=rtcLegUntil>0&&bdUnix<rtcLegUntil;
+  const off=legacy?rtcLegOff:rtcOff;const real=(legacy||rtcKnown)?fmtU(bdMs-off*1000):'—';const bd=bdMs;
+  rows.push('<tr><td>'+real+'</td><td>'+fmtU(bd)+'</td><td>'+(JSRC[m[7]]||esc(m[7]))+'</td><td>'+esc(m[8])+'</td><td>'+(m[9]||'')+'</td></tr>')}
+ $('jtable').hidden=!rows.length;$('jbody').innerHTML=rows.join('');$('jhint').hidden=false;
+ $('jhint').textContent=(rows.length?rows.length+' записей.':'Записей нет.')+(rtcKnown?' Реальное время пересчитано по смещению часов шлагбаума.':' Смещение часов шлагбаума ещё не прочитано, показано только время шлагбаума.')+(rtcLegUntil>0?' Записи до перевода часов пересчитаны по прежнему смещению.':'');
+ $('logs').hidden=!other.length;$('logs').textContent=other.join('\n')}
+$('btnLogs').onclick=async()=>{const m=document.querySelector('input[name=lmode]:checked').value;let u='/api/logs?mode='+m;if(m==='count')u+='&n='+$('logn').value;
+ if(m==='range'){if(!$('logfrom').value||!$('logto').value){toast('Укажите обе даты');return}u+='&from='+$('logfrom').value+'&to='+$('logto').value}
+ $('loghint').textContent='запрашиваю, до минуты…';$('btnLogs').disabled=true;
+ try{const r=await api(u);const j=await r.json();if(j.ok){renderJournal(j.text||'');$('btnLogCopy').hidden=false;$('btnLogCopy').dataset.text=j.text||'';$('loghint').textContent=(Math.round(j.bytes/1024*10)/10)+' KB'+(j.truncated?', показана только первая часть':'')}else{$('loghint').textContent='не удалось получить: '+(j.error||'')}}
+ catch(e){if(e.message!=='auth')$('loghint').textContent='нет связи'}$('btnLogs').disabled=false};
+$('btnLogCopy').onclick=()=>navigator.clipboard.writeText($('btnLogCopy').dataset.text||'').then(()=>toast('Скопировано'),()=>toast('Не удалось скопировать'));
+(()=>{const t=new Date(),p=d=>d.toISOString().slice(0,10);$('logto').value=p(t);$('logfrom').value=p(new Date(t.getTime()-7*864e5))})();
+/* отладка */
+let dbgSince=0,dbgPaused=false,dbgOn=false;
+async function pollDbg(){if(dbgPaused||!dbgOn)return;try{const r=await api('/api/debug?since='+dbgSince+'&max=120');const j=await r.json();if(j.lines.length){const pre=$('dbg');const atEnd=pre.scrollTop+pre.clientHeight>=pre.scrollHeight-8;pre.textContent+=j.lines.map(l=>(l.t/1000).toFixed(1).padStart(8)+'  '+l.m).join('\n')+'\n';const ls=pre.textContent.split('\n');if(ls.length>600)pre.textContent=ls.slice(-500).join('\n');if(atEnd)pre.scrollTop=pre.scrollHeight;dbgSince=j.last}}catch(e){}}
+$('rawChk').onchange=()=>post('/api/debug/raw','Сырые кадры: '+($('rawChk').checked?'включены':'выключены'),'on='+($('rawChk').checked?1:0));
+$('btnPause').onclick=()=>{dbgPaused=!dbgPaused;$('btnPause').textContent=dbgPaused?'Продолжить':'Пауза'};
+$('btnClear').onclick=()=>{$('dbg').textContent=''};
+$('btnRaw').onclick=async()=>{$('rawOut').hidden=false;$('rawOut').textContent='…';const j=await post('/api/raw','Ответ получен','op='+encodeURIComponent($('rawOp').value)+'&data='+encodeURIComponent($('rawData').value));if(j)$('rawOut').textContent=j.ok?('код '+j.opcode+' → '+j.reply_len+' байт: '+j.reply_hex):('ошибка: '+j.error)};
+/* настройки */
+async function loadCfg(){try{const r=await api('/api/settings');const c=await r.json();const f=$('cfgForm');for(const k in c){const el=f.elements[k];if(el&&el.type!=='password')el.value=c[k]}
+ $('hdrUser').textContent=c.webuser||'';$('logoutForm').hidden=!c.webuser}catch(e){}}
+$('btnSave').onclick=async()=>{const body=new URLSearchParams(new FormData($('cfgForm'))).toString();$('cfgHint').textContent='сохраняю…';const j=await post('/api/settings','Сохранено',body);if(!j)return;
+ if(j.reboot)$('cfgHint').textContent='Сеть меняется, плата перезагружается. Откройте страницу по новому адресу в течение '+j.timeout_s+' с.';else{$('cfgHint').textContent=j.ok?'':('ошибка: '+j.error);loadCfg()}};
+/* прошивка */
+async function loadOta(){try{const r=await api('/api/ota');const o=await r.json();$('otaInfo').innerHTML=[['Версия',o.version+', сборка '+o.build],['Раздел',o.running+' → следующий '+o.next],['Размер',Math.round(o.sketch_size/1024)+' KB, место '+Math.round(o.free_space/1024)+' KB'],['Предыдущая прошивка',o.can_rollback?'есть, откат возможен':'нет']].map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td></tr>').join('')}catch(e){}}
+$('fw').onchange=()=>{$('btnFw').disabled=!$('fw').files.length};
+$('btnFw').onclick=()=>{const x=$('fw').files[0];if(!x)return;const fd=new FormData();fd.append('firmware',x,x.name);const r=new XMLHttpRequest();r.open('POST','/update');$('fwProg').hidden=false;$('btnFw').disabled=true;dbgPaused=true;
+ r.upload.onprogress=e=>{$('fwProg').value=e.loaded/e.total*100};
+ r.onload=()=>{if(r.status==200){$('fwHint').textContent='Готово, плата перезагружается. Страница обновится через 25 с.';setTimeout(()=>location.reload(),25000)}else{$('fwHint').textContent='Ошибка: '+r.responseText;$('btnFw').disabled=false;dbgPaused=false}};
+ r.onerror=()=>{$('fwHint').textContent='Соединение оборвалось';$('btnFw').disabled=false;dbgPaused=false};r.send(fd);$('fwHint').textContent='Загрузка…'};
+/* старт */
+(async()=>{try{const r=await api('/api/status');const j=await r.json();if(!j.sys.time_valid)await api('/api/time?epoch='+Math.floor(Date.now()/1000),{method:'POST'})}catch(e){}})();
+route();poll();setInterval(poll,2000);setInterval(pollDbg,1500);loadCfg();loadOta();
+</script></body></html>

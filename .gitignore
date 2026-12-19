@@ -1,0 +1,13 @@
+# PlatformIO: сборка и скачанные пакеты
+esp32-barrier-ble/.pio/
+
+# Генерируется tools/gen_web.py из web/*.html при каждой сборке
+esp32-barrier-ble/web_ui.h
+
+# macOS и служебное
+.DS_Store
+.playwright-mcp/
+*.png
+
+# Приложение Hikvision Barrier (21 MB, проприетарное). Результаты его разбора — в esp32-barrier-ble/PROTOCOL.md
+com.hikvison.barrier_1010002.apk

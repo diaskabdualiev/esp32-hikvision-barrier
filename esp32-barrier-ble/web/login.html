@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Вход · Шлагбаум DS-TMG320</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;font:13px/1.5 Arial,Helvetica,sans-serif;background:#eef0f3;color:#333}
+.top{background:#1f2d3d;color:#fff;height:46px;display:flex;align-items:center;padding:0 20px;font-size:15px;font-weight:bold;letter-spacing:.2px}
+.top small{font-weight:normal;opacity:.7;margin-left:12px;font-size:12px}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px}
+form{background:#fff;border:1px solid #d5d9de;width:340px;padding:26px 28px 22px}
+h1{font-size:16px;margin:0 0 18px;font-weight:bold}
+label{display:block;color:#7a8088;margin:10px 0 4px}
+input{width:100%;box-sizing:border-box;height:32px;border:1px solid #c9ced4;padding:0 8px;font:inherit;background:#fff}
+input:focus{outline:none;border-color:#2f6db5;box-shadow:0 0 0 2px rgba(47,109,181,.15)}
+button{margin-top:18px;width:100%;height:34px;border:0;background:#2f6db5;color:#fff;font:inherit;font-weight:bold;cursor:pointer}
+button:hover{background:#285f9f}
+.err{background:#fdecec;border:1px solid #f1b5b5;color:#9b1c1c;padding:8px 10px;margin:0 0 12px}
+.foot{text-align:center;color:#9aa0a8;font-size:12px;padding:12px}
+</style></head><body>
+<div class="top">Шлагбаум DS-TMG320 <small>ESP32-мост</small></div>
+<main><form method="post" action="/login" autocomplete="off">
+<h1>Вход</h1>
+<div class="err" id="err" hidden></div>
+<label for="u">Пользователь</label><input id="u" name="user" required autofocus>
+<label for="p">Пароль</label><input id="p" name="pass" type="password" required>
+<button type="submit">Войти</button>
+</form></main>
+<div class="foot">Логин и пароль задаются в настройках платы, раздел «Доступ».</div>
+<script>
+const q=new URLSearchParams(location.search),e=document.getElementById('err');
+const m={'1':'Неверный пользователь или пароль.','2':'Слишком много попыток. Подождите 30 секунд и попробуйте снова.','3':'Сессия завершена, войдите снова.'}[q.get('e')];
+if(m){e.textContent=m;e.hidden=false}
+</script></body></html>
